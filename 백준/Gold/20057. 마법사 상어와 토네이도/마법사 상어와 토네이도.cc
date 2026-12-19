@@ -27,16 +27,14 @@ int Arr[500][500] = { 0 };
 int DirX[4] = { -1, 0, 1, 0 };
 int DirY[4] = { 0, 1, 0, -1 };
 
-void GridPosToGridIndex(int InPosX, int InPosY, int* OutGridX, int* OutGridY, EDir InDir = Left)
+void Rotate(int InPosX, int InPosY, int* OutGridX, int* OutGridY, EDir InDir = Left)
 {
 	for (EDir Dir = Left; Dir < InDir; Dir = EDir(Dir + 1))
 	{
 		int Temp = InPosX;
-		InPosX = InPosY;
-		InPosY = -Temp;
+		InPosX = Max - 1 - InPosY;
+		InPosY = Temp;
 	}
-	InPosX = InPosX + 2;
-	InPosY = -InPosY + 2;
 	*OutGridX = InPosX;
 	*OutGridY = InPosY;
 }
@@ -66,14 +64,15 @@ int Move(int& InOutX, int& InOutY, EDir InDir)
 	Values[2][1] += Arr[InOutY][InOutX] - Sum_NotA;
 	Arr[InOutY][InOutX] = 0;
 
-	for (int i = -2; i <= 2; ++i)
+	for (int i = 0; i < 5; ++i)
 	{
-		for (int j = -2; j <= 2; ++j)
+		for (int j = 0; j < 5; ++j)
 		{
-			int X = InOutX + j;
-			int Y = InOutY + i;
 			int GridX, GridY;
-			GridPosToGridIndex(j, -i, &GridX, &GridY, InDir);
+			Rotate(j, i, &GridX, &GridY, InDir);
+
+			int X = InOutX + j - 2;
+			int Y = InOutY + i - 2;
 			if (X >= 0 && X < N && Y >= 0 && Y < N)
 				Arr[Y][X] += Values[GridY][GridX];
 			else
