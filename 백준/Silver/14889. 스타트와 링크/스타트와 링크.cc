@@ -1,78 +1,79 @@
 #include <iostream>
 #include <vector>
-#include <string>
+#include <queue>
+#include <stack>
 #include <algorithm>
-#include <cmath>
-using namespace std;
-int n;
-int Min = 2147483647;
-vector<int>* pVec;
-bool check[20] = { false };
-int arr[10] = { 0 };
-int cal(vector<int>& vec)
+#include <set>
+#include <string>
+#include <climits>
+#include <array>
+
+int N = 0;
+int Arr[20][20] = { 0 };
+std::array<bool, 20> Selected;
+int Min = INT_MAX;
+
+int GetTeamValue(const std::vector<int>& InTeam)
 {
-	int sum = 0;
-	for (int i = 0; i < vec.size(); ++i)
+	int Value = 0;
+	for (int i = 0; i < InTeam.size(); ++i)
 	{
-		for (int j = i + 1; j < vec.size(); ++j)
+		int I = InTeam[i];
+		for (int j = 0; j < InTeam.size(); ++j)
 		{
-			int si = vec[i] - 1;
-			int sj = vec[j] - 1;
-			int value = pVec[si][sj] + pVec[sj][si];
-			sum += value;
+			int J = InTeam[j];
+			Value += Arr[I][J];
 		}
 	}
-	return sum;
+
+	return Value;
 }
-void dfs(int cnt, int x)
+
+void Search(int InIndex, int InNumber)
 {
-	if (cnt == n / 2)
+	if (InIndex == N / 2)
 	{
-		// arr에 없는 수와 있는 수들로 능력치 구함
-		vector<int> exist;
-		vector<int> nexist;
-		for (int i = 0; i < n; ++i)
+		std::vector<int> Team0;
+		std::vector<int> Team1;
+		for (int i = 0; i < N; ++i)
 		{
-			if (check[i])
-				exist.push_back(i + 1);
+			if (Selected[i])
+				Team0.push_back(i);
 			else
-				nexist.push_back(i + 1);
+				Team1.push_back(i);
 		}
-		int result = abs(cal(exist) - cal(nexist));
-		if (result < Min)
-			Min = result;
+
+		int Value0 = GetTeamValue(Team0);
+		int Value1 = GetTeamValue(Team1);
+
+		int Diff = std::abs(Value0 - Value1);
+
+		Min = std::min(Min, Diff);
+
 		return;
 	}
-	for (int i = x; i < n; ++i)
+
+	for (int i = InNumber; i < N; ++i)
 	{
-		if (!check[i])
-		{
-			check[i] = true;
-			arr[cnt] = i + 1;
-			dfs(cnt + 1, i + 1);
-			check[i] = false;
-		}
+		Selected[i] = true;
+
+		Search(InIndex + 1, i + 1);
+
+		Selected[i] = false;
 	}
 }
 int main()
 {
-	ios_base::sync_with_stdio(false);
-	cin.tie(NULL);
-	cin >> n;
-	pVec = new vector<int>[n];
-	for (int i = 0; i < n; ++i)
-	{
-		pVec[i].reserve(n);
-	}
-	int num = 0;
-	for (int i = 0; i < n; ++i)
-	{
-		for (int j = 0; j < n; ++j)
-		{
-			cin >> num;
-			pVec[i].push_back(num);
-		}
-	}
-	dfs(0,0);
-	cout << Min;
+	std::ios::sync_with_stdio(false);
+	std::cin.tie(nullptr);
+	std::cout.tie(nullptr);
+
+	std::cin >> N;
+	for (int i = 0; i < N; ++i)
+		for (int j = 0; j < N; ++j)
+			std::cin >> Arr[i][j];
+
+	Search(0, 0);
+
+	std::cout << Min;
 }
