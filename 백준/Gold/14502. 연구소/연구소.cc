@@ -37,8 +37,6 @@ int Search(int InStart, int InCount)
 			int Y = YX.first;
 			int X = YX.second;
 
-			NewMap[Y][X] = 2;
-
 			for (int i = 0; i < 4; ++i)
 			{
 				int NY = Y + DirY[i];
@@ -47,7 +45,10 @@ int Search(int InStart, int InCount)
 				if (0 <= NY && NY < N && 0 <= NX && NX < M)
 				{
 					if (NewMap[NY][NX] == 0)
+					{
+						NewMap[NY][NX] = 2;
 						Q.emplace(NY, NX);
+					}
 				}
 			}
 		}
